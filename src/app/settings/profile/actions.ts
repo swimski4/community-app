@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { SUPABASE_URL } from "@/lib/supabase/env";
 
 export type ProfileFormState = { error?: string; message?: string };
 
@@ -24,7 +25,7 @@ export async function updateProfile(
   if (bio.length > 200) return { error: "소개는 200자까지 쓸 수 있어요." };
 
   // 프로필 사진 주소는 내 avatars 폴더의 파일만 허용
-  const avatarPrefix = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/avatars/${userId}/`;
+  const avatarPrefix = `${SUPABASE_URL}/storage/v1/object/public/avatars/${userId}/`;
   if (avatarUrl && !avatarUrl.startsWith(avatarPrefix)) {
     return { error: "프로필 사진 주소가 올바르지 않아요." };
   }
