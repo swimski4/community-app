@@ -1,14 +1,12 @@
 // 요청마다 로그인 토큰을 확인하고, 만료됐으면 새 토큰으로 바꿔 쿠키에 저장합니다.
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { getSupabaseEnv } from "./env";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  // 환경 변수를 아직 안 넣었으면 그냥 통과시킵니다. (첫 실행 화면이 깨지지 않게)
-  if (!url || !key) return supabaseResponse;
+  const { url, key } = getSupabaseEnv();
 
   const supabase = createServerClient(url, key, {
     cookies: {

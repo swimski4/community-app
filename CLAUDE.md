@@ -12,3 +12,4 @@
 - 좋아요 수·댓글 수는 DB 트리거가 갱신하니 직접 update 하지 않는다.
 - 이미지: 글 사진은 `post-images/{user_id}/...`, 프로필 사진은 `avatars/{user_id}/avatar`.
 - 한 번에 한 단계 기능만 만들고, 끝나면 `npm run lint` 와 `npm run build` 로 확인한다.
+- Supabase 주소·공개 키는 `src/lib/supabase/env.ts` 에 고정. Vercel 연동이 넣는 `NEXT_PUBLIC_SUPABASE_*` 는 다른 빈 프로젝트를 가리키니 쓰지 않는다.

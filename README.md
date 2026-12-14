@@ -27,12 +27,8 @@ Next.js + Supabase 로 만드는 게시판형 커뮤니티 웹앱입니다.
    - SQL Editor 에서 `supabase/migrations/` 폴더의 SQL 파일 3개를 **이름 순서대로** 하나씩 붙여넣고 Run 합니다.
      (테이블 6개, 보안 규칙, `avatars`·`post-images` 저장소, 앱이 쓸 권한이 만들어집니다.)
    - 지금 연결된 프로젝트(`swimski4's Project`)에는 이미 3개 모두 적용돼 있습니다.
-2. **환경 변수 넣기**
-   ```bash
-   cp .env.example .env.local
-   ```
-   `.env.local` 을 열고 Supabase 대시보드 > Project Settings > API Keys 의
-   Project URL 과 publishable 키(`sb_publishable_...`)를 붙여넣습니다.
+2. **접속 정보**: Supabase 주소와 공개 키는 `src/lib/supabase/env.ts` 에 이미 들어 있어서 따로 할 일이 없습니다.
+   다른 프로젝트로 바꿀 때만 `.env.example` 을 참고하세요.
 3. **실행**
    ```bash
    npm install
@@ -75,7 +71,7 @@ supabase/migrations/    DB 스키마 SQL
 ## 배포 (Vercel)
 
 - main 브랜치에 코드가 올라가면 Vercel이 자동으로 다시 배포합니다.
-- Vercel 환경 변수에는 Supabase 연동으로 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` 가 들어가 있습니다.
+- Vercel 의 Supabase 연동이 넣은 `NEXT_PUBLIC_SUPABASE_*`, `POSTGRES_*` 환경 변수는 이 앱이 쓰지 않습니다. (다른 빈 프로젝트를 가리켜서 코드에 주소를 고정함)
 - 배포 주소가 정해지면 Supabase > Authentication > URL Configuration 의 Site URL 과 Redirect URLs(`/auth/confirm`)에 넣어야 인증 메일 링크가 제대로 돌아옵니다.
 
 ## 다음 단계
