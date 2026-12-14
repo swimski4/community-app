@@ -7,7 +7,7 @@ export async function listComments(postId: number): Promise<CommentItem[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("comments")
-    .select("id, post_id, parent_id, author_id, content, is_hidden, created_at, author:profiles(id, nickname, avatar_url)")
+    .select("id, post_id, parent_id, author_id, content, is_hidden, created_at, author:profiles!comments_author_id_fkey(id, nickname, avatar_url)")
     .eq("post_id", postId)
     .order("created_at", { ascending: true });
   if (error) throw new Error(`댓글을 불러오지 못했어요: ${error.message}`);

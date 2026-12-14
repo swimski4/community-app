@@ -6,7 +6,7 @@ import type { Category, PostDetail, PostListItem } from "@/lib/types";
 export const POSTS_PER_PAGE = 20;
 
 const LIST_COLUMNS =
-  "id, title, like_count, comment_count, image_paths, created_at, author:profiles(id, nickname, avatar_url), category:categories(id, slug, name)";
+  "id, title, like_count, comment_count, image_paths, created_at, author:profiles!posts_author_id_fkey(id, nickname, avatar_url), category:categories!posts_category_id_fkey(id, slug, name)";
 
 export async function listCategories(): Promise<Category[]> {
   const supabase = await createClient();

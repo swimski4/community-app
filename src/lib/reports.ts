@@ -9,9 +9,9 @@ export async function listReports(view: "open" | "done"): Promise<ReportItem[]> 
     .from("reports")
     .select(
       `id, reason, status, created_at,
-       reporter:profiles(nickname),
-       post:posts(id, title, is_hidden, author:profiles(nickname)),
-       comment:comments(id, post_id, content, is_hidden, author:profiles(nickname))`,
+       reporter:profiles!reports_reporter_id_fkey(nickname),
+       post:posts!reports_post_id_fkey(id, title, is_hidden, author:profiles!posts_author_id_fkey(nickname)),
+       comment:comments!reports_comment_id_fkey(id, post_id, content, is_hidden, author:profiles!comments_author_id_fkey(nickname))`,
     )
     .order("created_at", { ascending: view === "open" })
     .limit(100);
