@@ -72,6 +72,12 @@ src/
 supabase/migrations/    DB 스키마 SQL
 ```
 
+## 배포 (Vercel)
+
+- main 브랜치에 코드가 올라가면 Vercel이 자동으로 다시 배포합니다.
+- Vercel 환경 변수에는 Supabase 연동으로 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` 가 들어가 있습니다.
+- 배포 주소가 정해지면 Supabase > Authentication > URL Configuration 의 Site URL 과 Redirect URLs(`/auth/confirm`)에 넣어야 인증 메일 링크가 제대로 돌아옵니다.
+
 ## 다음 단계
 
 5단계 Vercel 배포
