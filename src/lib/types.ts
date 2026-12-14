@@ -1,0 +1,9 @@
+// profiles 테이블 한 줄의 모양 (supabase/migrations 의 스키마와 맞춰 둡니다)
+export type Profile = {
+  id: string;
+  nickname: string;
+  avatar_url: string | null;
+  bio: string | null;
+  role: "user" | "admin";
+  created_at: string;
+};
