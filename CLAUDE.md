@@ -13,3 +13,4 @@
 - 이미지: 글 사진은 `post-images/{user_id}/...`, 프로필 사진은 `avatars/{user_id}/avatar`.
 - 한 번에 한 단계 기능만 만들고, 끝나면 `npm run lint` 와 `npm run build` 로 확인한다.
 - Supabase 주소·공개 키는 `src/lib/supabase/env.ts` 에 고정. Vercel 연동이 넣는 `NEXT_PUBLIC_SUPABASE_*` 는 다른 빈 프로젝트를 가리키니 쓰지 않는다.
+- Supabase 조회에서 profiles 등 다른 테이블을 붙일 때는 `profiles!posts_author_id_fkey(...)` 처럼 FK 이름을 꼭 적는다. 안 적으면 PGRST201(관계 모호) 오류로 페이지가 죽는다.
