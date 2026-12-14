@@ -20,6 +20,7 @@ export async function Comments({ postId, me }: { postId: number; me: Profile | n
   const orphans = comments.filter((c) => c.parent_id !== null && !topIds.has(c.parent_id));
 
   const canDelete = (c: Comment) => !!me && (me.id === c.author_id || me.role === "admin");
+  const canReport = (c: Comment) => !!me && me.id !== c.author_id;
 
   return (
     <section className="space-y-4" aria-label="댓글">
@@ -42,15 +43,15 @@ export async function Comments({ postId, me }: { postId: number; me: Profile | n
         <ul className="space-y-5">
           {top.map((c) => (
             <li key={c.id} className="space-y-3">
-              <CommentItem comment={c} postId={postId} canDelete={canDelete(c)} canReply={!!me} />
+              <CommentItem comment={c} postId={postId} canDelete={canDelete(c)} canReport={canReport(c)} canReply={!!me} />
               {(repliesOf.get(c.id) ?? []).map((r) => (
-                <CommentItem key={r.id} comment={r} postId={postId} canDelete={canDelete(r)} canReply={false} isReply />
+                <CommentItem key={r.id} comment={r} postId={postId} canDelete={canDelete(r)} canReport={canReport(r)} canReply={false} isReply />
               ))}
             </li>
           ))}
           {orphans.map((r) => (
             <li key={r.id}>
-              <CommentItem comment={r} postId={postId} canDelete={canDelete(r)} canReply={false} isReply />
+              <CommentItem comment={r} postId={postId} canDelete={canDelete(r)} canReport={canReport(r)} canReply={false} isReply />
             </li>
           ))}
         </ul>

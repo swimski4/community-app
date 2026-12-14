@@ -49,3 +49,20 @@ export type CommentItem = {
   created_at: string;
   author: AuthorInfo | null;
 };
+
+// 관리자 화면의 신고 한 건
+export type ReportItem = {
+  id: number;
+  reason: string;
+  status: "open" | "resolved" | "dismissed";
+  created_at: string;
+  reporter: { nickname: string } | null;
+  post: { id: number; title: string; is_hidden: boolean; author: { nickname: string } | null } | null;
+  comment: {
+    id: number;
+    post_id: number;
+    content: string;
+    is_hidden: boolean;
+    author: { nickname: string } | null;
+  } | null;
+};

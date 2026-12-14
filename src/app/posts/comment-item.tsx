@@ -6,17 +6,20 @@ import { formatDate } from "@/lib/format";
 import type { CommentItem as Comment } from "@/lib/types";
 import { CommentForm } from "./comment-form";
 import { deleteComment } from "./comment-actions";
+import { ReportButton } from "@/components/report-button";
 
 export function CommentItem({
   comment,
   postId,
   canDelete,
+  canReport,
   canReply,
   isReply,
 }: {
   comment: Comment;
   postId: number;
   canDelete: boolean;
+  canReport?: boolean;
   canReply: boolean;
   isReply?: boolean;
 }) {
@@ -56,6 +59,7 @@ export function CommentItem({
             </button>
           </form>
         )}
+        {canReport && <ReportButton target="comment" targetId={comment.id} />}
       </div>
       {replying && (
         <div className="mt-2">

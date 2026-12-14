@@ -10,6 +10,7 @@ import { Avatar } from "@/components/avatar";
 import { DeleteButton } from "../delete-button";
 import { LikeButton } from "../like-button";
 import { Comments } from "../comments";
+import { ReportButton } from "@/components/report-button";
 
 export default function PostPage({ params }: PageProps<"/posts/[id]">) {
   return (
@@ -55,6 +56,7 @@ async function PostView({ params }: { params: PageProps<"/posts/[id]">["params"]
               </Link>
             )}
             {canDelete && <DeleteButton postId={post.id} />}
+            {me && !isAuthor && <ReportButton target="post" targetId={post.id} />}
           </div>
         </div>
       </header>
