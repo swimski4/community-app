@@ -3,10 +3,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getCurrentProfile } from "@/lib/auth";
 import { getPost } from "@/lib/posts";
+import { hasLiked } from "@/lib/comments";
 import { formatDateTime } from "@/lib/format";
 import { postImageUrl } from "@/lib/storage";
 import { Avatar } from "@/components/avatar";
 import { DeleteButton } from "../delete-button";
+import { LikeButton } from "../like-button";
+import { Comments } from "../comments";
 
 export default function PostPage({ params }: PageProps<"/posts/[id]">) {
   return (
@@ -20,6 +23,7 @@ async function PostView({ params }: { params: PageProps<"/posts/[id]">["params"]
   const { id } = await params;
   const [post, me] = await Promise.all([getPost(Number(id)), getCurrentProfile()]);
   if (!post) notFound();
+  const liked = await hasLiked(post.id, me?.id ?? null);
 
   const isAuthor = me?.id === post.author_id;
   const canDelete = isAuthor || me?.role === "admin";
@@ -66,13 +70,18 @@ async function PostView({ params }: { params: PageProps<"/posts/[id]">["params"]
         </div>
       )}
 
-      <footer className="flex gap-4 border-t border-zinc-200 pt-4 text-sm text-zinc-500 dark:border-zinc-800">
-        <span>좋아요 {post.like_count}</span>
-        <span>댓글 {post.comment_count}</span>
+      <footer className="flex items-center gap-4 border-t border-zinc-200 pt-4 text-sm text-zinc-500 dark:border-zinc-800">
+        <LikeButton postId={post.id} initialLiked={liked} initialCount={post.like_count} loggedIn={!!me} />
         <Link href="/" className="ml-auto hover:underline">
           목록으로
         </Link>
       </footer>
+
+      <div className="border-t border-zinc-200 pt-6 dark:border-zinc-800">
+        <Suspense fallback={<p className="text-sm text-zinc-400">댓글 불러오는 중…</p>}>
+          <Comments postId={post.id} me={me} />
+        </Suspense>
+      </div>
     </article>
   );
 }

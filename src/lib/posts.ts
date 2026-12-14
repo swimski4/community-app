@@ -20,6 +20,7 @@ export async function listCategories(): Promise<Category[]> {
 export async function listPosts(opts: {
   categoryId?: number;
   page: number;
+  sort?: "latest" | "popular";
 }): Promise<{ posts: PostListItem[]; total: number }> {
   const supabase = await createClient();
   const from = (opts.page - 1) * POSTS_PER_PAGE;
@@ -28,8 +29,10 @@ export async function listPosts(opts: {
     .from("posts")
     .select(LIST_COLUMNS, { count: "exact" })
     .eq("is_hidden", false) // 숨긴 글은 목록에서 빼기 (작성자·관리자에게도)
-    .order("created_at", { ascending: false })
     .range(from, from + POSTS_PER_PAGE - 1);
+  // 인기순: 좋아요 많은 순, 같으면 최신순
+  if (opts.sort === "popular") query = query.order("like_count", { ascending: false });
+  query = query.order("created_at", { ascending: false });
   if (opts.categoryId) query = query.eq("category_id", opts.categoryId);
 
   const { data, count, error } = await query;
