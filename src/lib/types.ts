@@ -7,3 +7,33 @@ export type Profile = {
   role: "user" | "admin";
   created_at: string;
 };
+
+export type Category = {
+  id: number;
+  slug: string;
+  name: string;
+  sort_order: number;
+};
+
+type AuthorInfo = { id: string; nickname: string; avatar_url: string | null };
+
+// 글 목록 한 줄
+export type PostListItem = {
+  id: number;
+  title: string;
+  like_count: number;
+  comment_count: number;
+  image_paths: string[];
+  created_at: string;
+  author: AuthorInfo | null;
+  category: Pick<Category, "id" | "slug" | "name"> | null;
+};
+
+// 글 상세
+export type PostDetail = PostListItem & {
+  author_id: string;
+  category_id: number;
+  content: string;
+  is_hidden: boolean;
+  updated_at: string;
+};

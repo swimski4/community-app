@@ -1,26 +1,70 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { listCategories, listPosts, POSTS_PER_PAGE } from "@/lib/posts";
+import { PostList } from "@/components/post-list";
+import { Pagination } from "@/components/pagination";
 
-export default function Home() {
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <section className="space-y-4">
-      <h1 className="text-2xl font-bold">커뮤니티에 오신 걸 환영해요</h1>
-      <p className="text-zinc-600 dark:text-zinc-400">
-        게시판은 다음 단계에서 만들어요. 지금은 가입, 로그인, 프로필 수정을 해 볼 수 있어요.
-      </p>
-      <div className="flex gap-3">
+      {/* 주소의 ?category=&page= 값과 DB 를 읽어서 Suspense 안에서 그립니다 */}
+      <Suspense fallback={<p className="py-16 text-center text-sm text-zinc-400">불러오는 중…</p>}>
+        <Board searchParams={searchParams} />
+      </Suspense>
+    </section>
+  );
+}
+
+function first(v: string | string[] | undefined) {
+  return Array.isArray(v) ? v[0] : v;
+}
+
+async function Board({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
+  const sp = await searchParams;
+  const slug = first(sp.category);
+  const page = Math.max(1, Math.floor(Number(first(sp.page)) || 1));
+
+  const categories = await listCategories();
+  const current = categories.find((c) => c.slug === slug);
+  const { posts, total } = await listPosts({ categoryId: current?.id, page });
+  const totalPages = Math.max(1, Math.ceil(total / POSTS_PER_PAGE));
+
+  const hrefFor = (p: number) => {
+    const q = new URLSearchParams();
+    if (current) q.set("category", current.slug);
+    if (p > 1) q.set("page", String(p));
+    const s = q.toString();
+    return s ? `/?${s}` : "/";
+  };
+
+  const tab = (active: boolean) =>
+    `shrink-0 rounded-full px-3 py-1 text-sm ${
+      active ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900" : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+    }`;
+
+  return (
+    <>
+      <div className="flex items-center justify-between gap-3">
+        <nav aria-label="게시판" className="flex gap-2 overflow-x-auto">
+          <Link href="/" className={tab(!current)}>
+            전체
+          </Link>
+          {categories.map((c) => (
+            <Link key={c.id} href={`/?category=${c.slug}`} className={tab(current?.id === c.id)}>
+              {c.name}
+            </Link>
+          ))}
+        </nav>
         <Link
-          href="/login"
-          className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white dark:bg-white dark:text-zinc-900"
+          href={current ? `/posts/new?category=${current.slug}` : "/posts/new"}
+          className="shrink-0 rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white dark:bg-white dark:text-zinc-900"
         >
-          로그인 / 가입
-        </Link>
-        <Link
-          href="/settings/profile"
-          className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium dark:border-zinc-700"
-        >
-          내 프로필
+          글쓰기
         </Link>
       </div>
-    </section>
+
+      <PostList posts={posts} />
+      <Pagination page={page} totalPages={totalPages} hrefFor={hrefFor} />
+    </>
   );
 }
