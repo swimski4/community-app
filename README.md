@@ -17,8 +17,9 @@ Next.js + Supabase 로 만드는 게시판형 커뮤니티 웹앱입니다.
 
 1. **Supabase 프로젝트 준비**
    - Supabase 대시보드에서 프로젝트를 하나 만듭니다.
-   - SQL Editor 에 `supabase/migrations/20261214000000_init_schema.sql` 내용을 통째로 붙여넣고 Run 합니다.
-     (테이블 6개, 보안 규칙, `avatars`·`post-images` 저장소가 만들어집니다.)
+   - SQL Editor 에서 `supabase/migrations/` 폴더의 SQL 파일 3개를 **이름 순서대로** 하나씩 붙여넣고 Run 합니다.
+     (테이블 6개, 보안 규칙, `avatars`·`post-images` 저장소, 앱이 쓸 권한이 만들어집니다.)
+   - 지금 연결된 프로젝트(`swimski4's Project`)에는 이미 3개 모두 적용돼 있습니다.
 2. **환경 변수 넣기**
    ```bash
    cp .env.example .env.local
