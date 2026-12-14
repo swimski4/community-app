@@ -23,18 +23,20 @@ async function Board({ searchParams }: { searchParams: PageProps<"/">["searchPar
   const sp = await searchParams;
   const slug = first(sp.category);
   const page = Math.max(1, Math.floor(Number(first(sp.page)) || 1));
+  const sort = first(sp.sort) === "popular" ? "popular" : "latest";
 
   const categories = await listCategories();
   const current = categories.find((c) => c.slug === slug);
-  const { posts, total } = await listPosts({ categoryId: current?.id, page });
+  const { posts, total } = await listPosts({ categoryId: current?.id, page, sort });
   const totalPages = Math.max(1, Math.ceil(total / POSTS_PER_PAGE));
 
-  const hrefFor = (p: number) => {
+  const hrefFor = (p: number, s: string = sort, c: string | undefined = current?.slug) => {
     const q = new URLSearchParams();
-    if (current) q.set("category", current.slug);
+    if (c) q.set("category", c);
+    if (s === "popular") q.set("sort", "popular");
     if (p > 1) q.set("page", String(p));
-    const s = q.toString();
-    return s ? `/?${s}` : "/";
+    const qs = q.toString();
+    return qs ? `/?${qs}` : "/";
   };
 
   const tab = (active: boolean) =>
@@ -46,11 +48,11 @@ async function Board({ searchParams }: { searchParams: PageProps<"/">["searchPar
     <>
       <div className="flex items-center justify-between gap-3">
         <nav aria-label="게시판" className="flex gap-2 overflow-x-auto">
-          <Link href="/" className={tab(!current)}>
+          <Link href={hrefFor(1, sort, undefined)} className={tab(!current)}>
             전체
           </Link>
           {categories.map((c) => (
-            <Link key={c.id} href={`/?category=${c.slug}`} className={tab(current?.id === c.id)}>
+            <Link key={c.id} href={hrefFor(1, sort, c.slug)} className={tab(current?.id === c.id)}>
               {c.name}
             </Link>
           ))}
@@ -63,8 +65,21 @@ async function Board({ searchParams }: { searchParams: PageProps<"/">["searchPar
         </Link>
       </div>
 
+      <div className="flex justify-end gap-3 text-sm">
+        {(["latest", "popular"] as const).map((s) => (
+          <Link
+            key={s}
+            href={hrefFor(1, s)}
+            aria-current={sort === s ? "true" : undefined}
+            className={sort === s ? "font-semibold" : "text-zinc-500 hover:underline"}
+          >
+            {s === "latest" ? "최신순" : "인기순"}
+          </Link>
+        ))}
+      </div>
+
       <PostList posts={posts} />
-      <Pagination page={page} totalPages={totalPages} hrefFor={hrefFor} />
+      <Pagination page={page} totalPages={totalPages} hrefFor={(p) => hrefFor(p)} />
     </>
   );
 }

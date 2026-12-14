@@ -37,3 +37,15 @@ export type PostDetail = PostListItem & {
   is_hidden: boolean;
   updated_at: string;
 };
+
+// 댓글 한 개
+export type CommentItem = {
+  id: number;
+  post_id: number;
+  parent_id: number | null;
+  author_id: string;
+  content: string;
+  is_hidden: boolean;
+  created_at: string;
+  author: AuthorInfo | null;
+};
